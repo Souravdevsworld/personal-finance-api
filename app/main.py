@@ -7,20 +7,20 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.transactions import router as transaction_router
 from app.api.routes.budgets import router as budget_router
 from app.api.routes.analytics import router as analytics_router
+from app.api.routes.savings_goals import router as savings_goals_router
+from app.api.routes.recurring import router as recurring_router
+from app.core.config import settings
 
 
 app = FastAPI(
     title="Personal Finance API",
     description="A production-oriented personal finance REST API",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -57,6 +57,8 @@ app.include_router(auth_router)
 app.include_router(transaction_router)
 app.include_router(budget_router)
 app.include_router(analytics_router)
+app.include_router(savings_goals_router)
+app.include_router(recurring_router)
 
 
 @app.get("/")

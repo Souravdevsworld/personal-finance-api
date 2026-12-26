@@ -1,6 +1,9 @@
+import csv
+import io
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
@@ -37,12 +40,49 @@ def create_transaction_endpoint(
     return create_transaction(db, transaction_data, current_user)
 
 
+def _csv_safe(value: str | None) -> str:
+    """Prevent spreadsheet formula injection in exported CSV cells."""
+    if not value:
+        return ""
+    if value[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{value}"
+    return value
+
+
 @router.get("/", response_model=list[TransactionResponse])
 def list_transactions_endpoint(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[Transaction]:
     return list(get_user_transactions(db, current_user))
+
+
+@router.get("/export")
+def export_transactions_csv(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> StreamingResponse:
+    transactions = get_user_transactions(db, current_user)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["ID", "Date", "Type", "Category", "Description", "Amount"])
+    for tx in transactions:
+        writer.writerow([
+            tx.id,
+            tx.transaction_date.isoformat(),
+            tx.transaction_type,
+            _csv_safe(tx.category),
+            _csv_safe(tx.description),
+            f"{tx.amount:.2f}",
+        ])
+    buffer.seek(0)
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="transactions.csv"',
+        },
+    )
 
 
 @router.get("/{transaction_id}", response_model=TransactionResponse)

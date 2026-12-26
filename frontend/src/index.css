@@ -1,50 +1,94 @@
 @import "tailwindcss";
 
-@import "tailwindcss";
-
 @theme {
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 
-  --color-ink: #12171f;
+  /* Deep Navy Primary Palette */
+  --color-ink: #0f172a;
+  --color-navy-950: #0a1120;
+  --color-navy-900: #0f172a;
+  --color-navy-800: #1e293b;
+  --color-navy-700: #334155;
 
-  --color-gain: #0f8a5f;
-  --color-gain-soft: #e6f4ee;
+  /* Emerald Fintech Accent Palette */
+  --color-gain: #059669;
+  --color-gain-dark: #047857;
+  --color-gain-soft: #ecfdf5;
 
-  --color-loss: #c2410c;
-  --color-loss-soft: #fdeee6;
+  /* Semantic Loss / Expense */
+  --color-loss: #dc2626;
+  --color-loss-dark: #b91c1c;
+  --color-loss-soft: #fef2f2;
+
+  /* Semantic Warning */
+  --color-warn: #d97706;
+  --color-warn-soft: #fffbeb;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-slate-50 text-ink antialiased;
+    @apply bg-[#f6f8fb] text-ink antialiased selection:bg-gain/15 selection:text-ink;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-variant-numeric: tabular-nums;
   }
 
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
   :focus-visible {
-    @apply outline-none ring-2 ring-offset-2 ring-gain;
+    @apply outline-none ring-2 ring-gain/50 ring-offset-2 ring-offset-white;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors bg-ink text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-gain px-4 text-sm font-semibold text-white shadow-sm shadow-gain/20 transition-all duration-150 hover:bg-gain-dark hover:shadow-md hover:shadow-gain/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .btn-navy {
+    @apply inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-navy-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .btn-ghost {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors border border-slate-300 bg-white text-ink hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .btn-danger {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors bg-loss text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-loss px-4 text-sm font-semibold text-white shadow-sm shadow-loss/20 transition-all duration-150 hover:bg-loss-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .input {
-    @apply min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm;
+    @apply min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-ink placeholder:text-slate-400 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors duration-150 hover:border-slate-300 focus:border-gain focus:outline-none focus:ring-3 focus:ring-gain/15;
   }
+
+  .card-surface {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04),0_6px_16px_-8px_rgba(15,23,42,0.05)];
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
